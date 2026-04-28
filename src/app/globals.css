@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  font-size: 18px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-2xl bg-brand px-8 py-5 text-senior-lg font-bold text-white shadow-md transition hover:bg-brand-dark active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-2xl bg-white border-2 border-brand px-8 py-5 text-senior-lg font-bold text-brand shadow-sm transition hover:bg-brand-light;
+  }
+  .field-label {
+    @apply block text-senior-lg font-semibold mb-2 text-slate-800;
+  }
+  .field-input {
+    @apply w-full rounded-2xl border-2 border-slate-300 bg-white px-5 py-4 text-senior-lg focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-light;
+  }
+  .card {
+    @apply rounded-3xl bg-white p-6 shadow-sm border border-slate-200;
+  }
+}
