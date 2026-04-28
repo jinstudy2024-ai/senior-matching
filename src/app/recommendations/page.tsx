@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import type { MatchedJob, Senior } from "@/lib/types";
@@ -21,6 +21,16 @@ function ScoreBadge({ score }: { score: number }) {
 }
 
 export default function RecommendationsPage() {
+  return (
+    <Suspense
+      fallback={<div className="text-senior-base text-slate-500">불러오는 중...</div>}
+    >
+      <RecommendationsInner />
+    </Suspense>
+  );
+}
+
+function RecommendationsInner() {
   const params = useSearchParams();
   const seniorIdFromUrl = params.get("senior");
 
