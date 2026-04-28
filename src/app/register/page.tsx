@@ -52,7 +52,6 @@ export default function RegisterPage() {
       return;
     }
 
-    // 등록 즉시 매칭 RPC 실행
     const { error: rpcErr } = await supabase.rpc("run_matching", {
       p_senior_id: senior.id,
     });
@@ -66,13 +65,15 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-senior-2xl font-extrabold text-slate-900">시니어 등록</h1>
-      <p className="mt-2 text-senior-base text-slate-600">
-        다섯 가지만 입력하시면 바로 일자리를 추천해 드립니다.
-      </p>
+    <div className="space-y-8">
+      <header className="space-y-3">
+        <h1 className="text-senior-2xl font-extrabold text-slate-900">시니어 등록</h1>
+        <p className="text-senior-base text-slate-600">
+          다섯 가지만 입력하시면 바로 일자리를 추천해 드립니다.
+        </p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="mt-8 card space-y-6">
+      <form onSubmit={handleSubmit} className="card space-y-8">
         <div>
           <label className="field-label" htmlFor="name">이름</label>
           <input
@@ -101,7 +102,12 @@ export default function RegisterPage() {
 
         <div>
           <label className="field-label" htmlFor="region">지역</label>
-          <select id="region" className="field-input" value={form.region} onChange={update("region")}>
+          <select
+            id="region"
+            className="field-input"
+            value={form.region}
+            onChange={update("region")}
+          >
             {REGIONS.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
@@ -132,11 +138,14 @@ export default function RegisterPage() {
             value={form.years_experience}
             onChange={update("years_experience")}
           />
-          <p className="mt-2 text-base text-slate-500">없다면 0으로 두세요.</p>
+          <p className="mt-3 text-base text-slate-500">없다면 0으로 두세요.</p>
         </div>
 
         {error && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-800 text-senior-base">
+          <div
+            role="alert"
+            className="rounded-2xl border-2 border-red-200 bg-red-50 p-5 text-senior-base font-semibold text-red-800"
+          >
             {error}
           </div>
         )}

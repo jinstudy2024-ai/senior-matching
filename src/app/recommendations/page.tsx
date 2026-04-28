@@ -9,12 +9,14 @@ import type { MatchedJob, Senior } from "@/lib/types";
 function ScoreBadge({ score }: { score: number }) {
   const tone =
     score >= 5
-      ? "bg-emerald-100 text-emerald-800"
+      ? "bg-emerald-100 text-emerald-800 border-emerald-200"
       : score >= 3
-        ? "bg-amber-100 text-amber-800"
-        : "bg-slate-100 text-slate-700";
+        ? "bg-amber-100 text-amber-800 border-amber-200"
+        : "bg-slate-100 text-slate-700 border-slate-200";
   return (
-    <span className={`inline-flex items-center rounded-full px-4 py-2 text-senior-base font-bold ${tone}`}>
+    <span
+      className={`inline-flex items-center rounded-full border-2 px-5 py-2 text-senior-base font-extrabold ${tone}`}
+    >
       {score}점
     </span>
   );
@@ -39,7 +41,6 @@ function RecommendationsInner() {
   const [matches, setMatches] = useState<MatchedJob[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // 시니어 목록 로드 (드롭다운용)
   useEffect(() => {
     (async () => {
       const { data } = await supabase
@@ -53,7 +54,6 @@ function RecommendationsInner() {
     })();
   }, []);
 
-  // 선택된 시니어의 매칭 로드
   useEffect(() => {
     if (!activeId) return;
     (async () => {
@@ -83,44 +83,55 @@ function RecommendationsInner() {
   const activeSenior = seniors.find((s) => s.id === activeId);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-10">
+      <header className="space-y-4">
         <h1 className="text-senior-2xl font-extrabold text-slate-900">추천 일자리</h1>
-        <Link href="/register" className="btn-secondary">새 시니어 등록</Link>
-      </div>
+        <Link href="/register" className="btn-secondary w-full">
+          새 시니어 등록
+        </Link>
+      </header>
 
-      <div className="card">
-        <label className="field-label" htmlFor="senior-select">시니어 선택</label>
-        <select
-          id="senior-select"
-          className="field-input"
-          value={activeId ?? ""}
-          onChange={(e) => setActiveId(e.target.value)}
-        >
-          {seniors.length === 0 && <option value="">등록된 시니어가 없습니다</option>}
-          {seniors.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} · {s.region} · {s.job_category} · 경력 {s.years_experience}년
-            </option>
-          ))}
-        </select>
+      <section className="card space-y-5">
+        <div>
+          <label className="field-label" htmlFor="senior-select">시니어 선택</label>
+          <select
+            id="senior-select"
+            className="field-input"
+            value={activeId ?? ""}
+            onChange={(e) => setActiveId(e.target.value)}
+          >
+            {seniors.length === 0 && <option value="">등록된 시니어가 없습니다</option>}
+            {seniors.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} · {s.region} · {s.job_category} · 경력 {s.years_experience}년
+              </option>
+            ))}
+          </select>
+        </div>
 
         {activeSenior && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-4 text-senior-base">
+          <div className="grid grid-cols-2 gap-3">
             <Info label="이름" value={activeSenior.name} />
             <Info label="지역" value={activeSenior.region} />
             <Info label="희망 직종" value={activeSenior.job_category} />
             <Info label="경력" value={`${activeSenior.years_experience}년`} />
           </div>
         )}
-      </div>
+      </section>
 
-      <div>
-        <h2 className="text-senior-xl font-bold mb-4">
-          매칭 결과 {matches.length > 0 && <span className="text-slate-500 text-senior-base">({matches.length}건)</span>}
+      <section className="space-y-5">
+        <h2 className="text-senior-xl font-bold text-slate-900">
+          매칭 결과
+          {matches.length > 0 && (
+            <span className="ml-2 text-senior-base font-semibold text-slate-500">
+              ({matches.length}건)
+            </span>
+          )}
         </h2>
 
-        {loading && <div className="text-senior-base text-slate-500">매칭을 불러오는 중...</div>}
+        {loading && (
+          <div className="text-senior-base text-slate-500">매칭을 불러오는 중...</div>
+        )}
 
         {!loading && matches.length === 0 && (
           <div className="card text-senior-base text-slate-600">
@@ -128,38 +139,40 @@ function RecommendationsInner() {
           </div>
         )}
 
-        <ul className="space-y-4">
+        <ul className="space-y-5">
           {matches.map((m) => (
-            <li key={m.job_id} className="card flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h3 className="text-senior-xl font-bold text-slate-900">{m.title}</h3>
-                  <ScoreBadge score={m.score} />
-                </div>
-                <p className="mt-1 text-senior-base text-slate-700">{m.company}</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-base">
-                  <Tag>지역 · {m.region}</Tag>
-                  <Tag>직종 · {m.job_category}</Tag>
-                  <Tag>요구 경력 · {m.required_experience}년</Tag>
-                </div>
+            <li key={m.job_id} className="card space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h3 className="text-senior-xl font-bold text-slate-900">{m.title}</h3>
+                <ScoreBadge score={m.score} />
+              </div>
+              <p className="text-senior-base text-slate-700">{m.company}</p>
+              <div className="flex flex-wrap gap-2">
+                <Tag>지역 · {m.region}</Tag>
+                <Tag>직종 · {m.job_category}</Tag>
+                <Tag>요구 경력 · {m.required_experience}년</Tag>
               </div>
             </li>
           ))}
         </ul>
-      </div>
+      </section>
     </div>
   );
 }
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-slate-50 px-4 py-3">
-      <div className="text-sm text-slate-500">{label}</div>
-      <div className="font-bold text-slate-900">{value}</div>
+    <div className="rounded-2xl bg-slate-50 px-5 py-4">
+      <div className="text-base text-slate-500">{label}</div>
+      <div className="mt-1 text-senior-lg font-bold text-slate-900">{value}</div>
     </div>
   );
 }
 
 function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">{children}</span>;
+  return (
+    <span className="rounded-full bg-slate-100 px-4 py-2 text-base font-semibold text-slate-700">
+      {children}
+    </span>
+  );
 }
